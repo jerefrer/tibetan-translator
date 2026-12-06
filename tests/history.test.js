@@ -29,6 +29,26 @@ describe('history service', () => {
     expect(recentTerms()).toEqual(['སངས་'])
   })
 
+  it('should keep only the last step when a syllable is being typed out', () => {
+    // Each step ends with a tsheg, so ཤོ་ is no prefix of ཤོག་ as a string
+    recordTerm('ཤ་')
+    recordTerm('ཤོ་')
+    recordTerm('ཤོག་')
+    expect(recentTerms()).toEqual(['ཤོག་'])
+  })
+
+  it('should keep only the last step when a syllable is being erased', () => {
+    recordTerm('ཤེས་')
+    recordTerm('ཤེ་')
+    expect(recentTerms()).toEqual(['ཤེ་'])
+  })
+
+  it('should keep a term next to another one that only shares its first letter', () => {
+    recordTerm('ཤོག་')
+    recordTerm('ཤེས་')
+    expect(recentTerms()).toEqual(['ཤེས་', 'ཤོག་'])
+  })
+
   it('should move a term to the top without duplicating it when it is recorded again', () => {
     recordTerm('ཀ་')
     recordTerm('ཁ་')

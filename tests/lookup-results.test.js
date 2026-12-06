@@ -192,8 +192,8 @@ describe('Define results — Tibetan', () => {
     expect(input().element.value).toBe('ཀ')
     expect(selectedRow().find('[data-testid="lookup-result-term"]').text()).toBe(KA)
     expect(Storage.get('lookupState').term).toBe(KA)
-    await vi.waitFor(() => expect(recentTerms()[0]).toBe(KA), { timeout: 2000 })
-  })
+    await vi.waitFor(() => expect(recentTerms()[0]).toBe(KA), { timeout: 4000 })
+  }, 10000)
 
   it('should move the selection with Up and Down', async () => {
     await mountAt('/define')
@@ -216,7 +216,7 @@ describe('Define results — Tibetan', () => {
     await mountAt('/define')
     await typeTibetan('ཀ')
     await waitForTerm(KA)
-    await vi.waitFor(() => expect(recentTerms()).toEqual([KA]), { timeout: 2000 })
+    await vi.waitFor(() => expect(recentTerms()).toEqual([KA]), { timeout: 4000 })
 
     await input().trigger('keydown', { key: 'ArrowDown' })
     await flushPromises()
@@ -224,8 +224,21 @@ describe('Define results — Tibetan', () => {
     await flushPromises()
     expect(router.currentRoute.value.params.term).toBe(KARA)
     // ཀ་ཀ་, passed through, would have stayed next to ཀ་ར་
-    await vi.waitFor(() => expect(recentTerms()).toEqual([KARA]), { timeout: 2000 })
-  })
+    await vi.waitFor(() => expect(recentTerms()).toEqual([KARA]), { timeout: 4000 })
+  }, 15000)
+
+  // Real timers: Underscore's debounce reads the Date.now it found at import
+  it('should not record a typed term in Recent during a pause in typing', async () => {
+    await mountAt('/define')
+    await typeTibetan('ཀ')
+    await waitForTerm(KA)
+
+    // A slow typist's pause before the next letter
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(recentTerms()).toEqual([])
+
+    await vi.waitFor(() => expect(recentTerms()).toEqual([KA]), { timeout: 3000 })
+  }, 10000)
 
   it('should record the selected term at once when leaving Define before the pause ends', async () => {
     await mountAt('/define/' + encodeURIComponent(KAKA))

@@ -1,7 +1,7 @@
 <script>
 import _ from 'underscore';
 
-import { DEBOUNCE_SEARCH_MS } from '../../config/constants';
+import { DEBOUNCE_SEARCH_MS, RECORD_RECENT_MS } from '../../config/constants';
 import { hasLatinDiacritics } from '../../services/non-wylie-input';
 import SqlDatabase from '../../services/sql-database';
 import { recordTerm } from '../../services/history';
@@ -135,7 +135,7 @@ export default {
   },
   created() {
     this.debouncedSelectFirst = _.debounce(this.selectFirstMatch, DEBOUNCE_SEARCH_MS);
-    this.debouncedRecordTerm = _.debounce(this.recordSelectedTerm, DEBOUNCE_SEARCH_MS);
+    this.debouncedRecordTerm = _.debounce(this.recordSelectedTerm, RECORD_RECENT_MS);
     if (this.$route.path.startsWith('/define')) {
       this.applyRoute(this.$route);
       // Created on a term: a deep link (/define/<term>) or a link from

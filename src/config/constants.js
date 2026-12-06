@@ -38,6 +38,9 @@ export const DATABASE_LOAD_TIMEOUT_MS = 300000; // 5 minutes
 export const DEBOUNCE_SEARCH_MS = 500;
 export const DEBOUNCE_TEXTAREA_MS = 500;
 export const DEBOUNCE_ENTRIES_MS = 300;
+// How long Define stays on a term before it goes to Recent: longer than a
+// slow typist's pause between two letters, shorter than reading an entry
+export const RECORD_RECENT_MS = 2000;
 
 // Infinite scroll margins
 export const INFINITE_SCROLL_ROOT_MARGIN = '100px';
