@@ -297,7 +297,7 @@ pub fn execute_query(sql: String, params_json: String) -> Result<serde_json::Val
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
     let column_count = stmt.column_count();
-    let column_names: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+    let column_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
 
     let rusqlite_params: Vec<&dyn rusqlite::ToSql> = params
         .iter()
@@ -332,4 +332,22 @@ pub fn execute_query(sql: String, params_json: String) -> Result<serde_json::Val
 fn escape_fts5_query(query: &str) -> String {
     // Escape quotes in FTS5 query
     query.replace('"', "\"\"")
+}
+
+#[cfg(test)]
+mod tests {
+    use rusqlite::Connection;
+
+    /// Imported .tibdict packs bring their own FTS5 index, and SQLite before
+    /// 3.55.0 overflows the heap on a crafted one (CVE-2026-159452).
+    #[test]
+    fn should_bundle_a_sqlite_with_the_fts5_overflow_fixed() {
+        let conn = Connection::open_in_memory().unwrap();
+        let version: String = conn
+            .query_row("SELECT sqlite_version()", [], |row| row.get(0))
+            .unwrap();
+        let parts: Vec<u32> = version.split('.').map(|p| p.parse().unwrap()).collect();
+
+        assert!(parts >= vec![3, 55, 0], "bundled SQLite is {version}");
+    }
 }

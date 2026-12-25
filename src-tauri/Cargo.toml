@@ -6,7 +6,7 @@ authors = ["Lekshe (Jeremy FRERE)"]
 license = "MIT"
 repository = "https://github.com/jerefrer/tibetan-translator"
 edition = "2021"
-rust-version = "1.70"
+rust-version = "1.89"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -23,7 +23,7 @@ serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.3", features = [] }
 tauri-plugin-fs = "2"
 open = "5.0"
-rusqlite = { version = "0.32", features = ["bundled", "collation"] }
+rusqlite = { version = "0.44", features = ["bundled", "collation"] }
 once_cell = "1.19"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
 futures-util = "0.3"
